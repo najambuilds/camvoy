@@ -58,7 +58,7 @@ No phone near you? Click **Test picture** to see moving colour bars in your call
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
   P["Phone browser<br>cam.html"] -- "encrypted video over WiFi (WebRTC)" --> W["Camvoy window<br>WebView2"]
   P -. "opens the page over HTTPS" .-> S["Camvoy.exe<br>Go"]
   W -- "finished pictures" --> S
