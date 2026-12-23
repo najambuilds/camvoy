@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#e4e6e9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#08090a" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<title>Camvoy</title>
+<style>
+@font-face { font-family: Onest; src: url(onest.woff2) format("woff2"); font-weight: 100 900; }
+:root { color-scheme: light; --bg: #e4e6e9; --card: #fff; --in: #eff1f3; --well: #e6e8eb; --pick: #fff; --ink: #17191c; --soft: #565b63; --line: #e6e8eb; --off: #a3a8af; --act: #ee4b2b; --onact: #1f0803; --acttext: #b5300f; --shutter: #2a2d31; --ok: #1b9e57; }
+:root[data-theme=Dark] { color-scheme: dark; --bg: #08090a; --card: #17191b; --in: #25282b; --well: #0d0e0f; --pick: #383c40; --ink: #f3f1ec; --soft: #a9abaf; --line: #2a2d30; --off: #4a4e53; --acttext: #ff7d5e; --shutter: #f3f1ec; --ok: #62d68b; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=Light]) { color-scheme: dark; --bg: #08090a; --card: #17191b; --in: #25282b; --well: #0d0e0f; --pick: #383c40; --ink: #f3f1ec; --soft: #a9abaf; --line: #2a2d30; --off: #4a4e53; --acttext: #ff7d5e; --shutter: #f3f1ec; --ok: #62d68b; } }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; }
+body { position: fixed; inset: 0; background: var(--bg); color: var(--ink); font: 15px/1.4 Onest, -apple-system, system-ui, sans-serif; overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; display: flex; flex-direction: column; gap: 12px;
+  padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+button, a { font: inherit; color: inherit; border: 0; padding: 0; background: none; text-decoration: none; }
+button:active { filter: brightness(.9); } button:disabled { opacity: .4; }
+h1, h2, p { margin: 0; } b { font-weight: 600; } .soft { color: var(--soft); }
+.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.page { flex: 1; min-height: 0; display: none; flex-direction: column; gap: 12px; }
+body[data-page=Start] #pStart, body[data-page=Lost] #pLost, body[data-page=Camera] #pCamera, body[data-page=Settings] #pSettings, body[data-page=Contact] #pContact, body[data-page=About] #pAbout { display: flex; }
+#pSettings, #pContact, #pAbout { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+#pStart, #pLost { gap: 0; padding: 0 10px; overflow-y: auto; } .big { width: 84px; height: 84px; flex: none; margin-top: 6vh; }
+#pStart h1, #pLost h1 { margin: 28px 0 12px; font-size: 36px; line-height: 1.12; font-weight: 600; letter-spacing: -.025em; } .lede { font-size: 17px; line-height: 1.5; color: var(--soft); } .lede.err { color: var(--acttext); }
+.card { flex: none; background: var(--card); border-radius: 24px; padding: 18px; } .list { padding: 4px 16px; } .push { margin-top: auto; }
+.row { min-height: 60px; padding: 6px 0; display: flex; align-items: center; gap: 10px; } .row + .row { border-top: 1px solid var(--line); } .row > :first-child { flex: 1; min-width: 0; } .row b { display: block; } .row .soft { font-size: 13px; }
+.seg { display: flex; background: var(--well); border-radius: 13px; padding: 2px; } .seg button { height: 44px; min-width: 44px; padding: 0 11px; border-radius: 11px; font-size: 14px; font-weight: 600; } .seg button.on { background: var(--pick); }
+.swbtn { width: 52px; height: 44px; display: grid; place-items: center; } .sw { width: 50px; height: 28px; border-radius: 14px; background: var(--off); position: relative; } .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: left .15s; } [aria-pressed=true] .sw { background: var(--act); } [aria-pressed=true] .sw::after { left: 25px; background: var(--onact); }
+.go { height: 62px; flex: none; margin: 14px 0 10px; border-radius: 20px; background: var(--act); color: var(--onact); font-size: 18px; font-weight: 600; } .plain { height: 54px; flex: none; border-radius: 18px; background: var(--card); font-weight: 600; }
+header { flex: none; height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 4px; } header i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #f0b23c; } body.live header i { background: var(--ok); } body.hiding header i { background: var(--act); } header b { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #meta { margin-left: auto; color: var(--soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#frame { position: relative; flex: 1; min-height: 0; border-radius: 26px; overflow: hidden; background: #000; color: #f3f1ec; } #preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } #preview.flip { transform: scaleX(-1); }
+#grid { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, transparent 33.1%, #fff9 33.1% 33.5%, transparent 33.5% 66.5%, #fff9 66.5% 66.9%, transparent 66.9%), linear-gradient(transparent 33.2%, #fff9 33.2% 33.45%, transparent 33.45% 66.55%, #fff9 66.55% 66.8%, transparent 66.8%); }
+#rec { position: absolute; left: 14px; top: 14px; background: #c42f12; color: #fff; border-radius: 12px; padding: 9px 14px; font-weight: 600; font-variant-numeric: tabular-nums; } #tip { position: absolute; left: 14px; right: 14px; top: 14px; text-align: center; pointer-events: none; } #tip span { display: inline-block; background: #0b0c0de6; border-radius: 12px; padding: 9px 14px; font-size: 14px; } body.recording #tip { display: none; }
+#hidden { position: absolute; inset: 0; background: #17191b; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; } #hidden b { font-size: 24px; } #hidden span { color: #c3c5c8; }
+#count { position: absolute; inset: 0; display: grid; place-items: center; font-size: 140px; font-weight: 600; text-shadow: 0 4px 30px #000a; pointer-events: none; }
+#zooms { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; background: #0b0c0de6; border-radius: 26px; padding: 4px; font-variant-numeric: tabular-nums; } #zooms button { width: 44px; height: 44px; border-radius: 22px; font-weight: 600; } #zooms button.on { background: var(--act); color: var(--onact); }
+#shoot { flex: none; border-radius: 26px; background: var(--card); padding: 14px 16px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; justify-items: center; } #shoot .side { width: 88px; height: 64px; border-radius: 18px; background: var(--in); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 13px; font-weight: 500; }
+#photo { width: 86px; height: 86px; border-radius: 50%; border: 4px solid var(--act); background: var(--shutter); box-shadow: inset 0 0 0 5px var(--card); } #record i { width: 22px; height: 22px; border-radius: 50%; background: var(--act); } body.recording #record i { border-radius: 5px; }
+#quick { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } #quick button { height: 68px; border-radius: 20px; background: var(--card); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font-size: 13px; font-weight: 500; } #quick button.on { background: var(--act); color: var(--onact); } #more { display: none !important; }
+nav { flex: none; height: 64px; border-radius: 24px; background: var(--card); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 4px; } nav button { border-radius: 20px; color: var(--soft); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; } nav button.on { background: var(--in); color: var(--ink); font-weight: 600; } nav button.on .ico { color: var(--acttext); }
+body[data-page=Start] nav, body[data-page=Lost] nav { display: none; }
+.title { margin: 4px 6px 0; font-size: 32px; line-height: 1.2; font-weight: 600; letter-spacing: -.02em; }
+.who { display: flex; gap: 16px; align-items: center; } .who img { width: 104px; height: 118px; border-radius: 18px; object-fit: cover; object-position: 50% 25%; } .who h1 { font-size: 24px; line-height: 1.15; font-weight: 600; } .who svg { width: 60px; height: 60px; flex: none; } .role { margin-top: 6px; font-weight: 600; color: var(--acttext); } .who + p { margin-top: 16px; line-height: 1.5; }
+.hire { background: var(--act); color: var(--onact); } .card h2 { font-size: 19px; font-weight: 600; } .hire a { margin-top: 12px; display: grid; place-items: center; height: 50px; border-radius: 16px; background: var(--onact); color: #fff; font-weight: 600; }
+.tip { display: flex; gap: 14px; margin-top: 16px; } .tip i { flex: none; width: 34px; height: 34px; border-radius: 11px; background: var(--act); color: var(--onact); display: grid; place-items: center; font-weight: 700; font-style: normal; } .tip b { display: block; } .tip span { font-size: 14px; color: var(--soft); }
+#dim { position: fixed; inset: 0; z-index: 9; background: #000; color: #8c8f94; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; padding-bottom: 90px; } #dim b { font-size: 17px; font-weight: 400; }
+#flash { position: fixed; inset: 0; z-index: 8; background: #fff; opacity: 0; pointer-events: none; } #flash.go { animation: flash .28s ease-out; } @keyframes flash { from { opacity: .85; } to { opacity: 0; } }
+#toast { position: fixed; left: 24px; right: 24px; bottom: 110px; z-index: 7; text-align: center; pointer-events: none; } #toast span { display: inline-block; background: #17191c; color: #fff; border: 1px solid #fff3; border-radius: 14px; padding: 12px 18px; }
+@media (max-height: 700px) and (orientation: portrait) { #photo { width: 70px; height: 70px; } #quick button { height: 58px; } .big { width: 64px; height: 64px; margin-top: 2vh; } #pStart h1, #pLost h1 { font-size: 30px; margin: 18px 0 8px; } }
+@media (orientation: landscape) and (max-height: 560px) {
+  body[data-page=Camera] nav { display: none; } nav { height: 52px; } nav button { flex-direction: row; gap: 8px; }
+  body[data-page=Camera] #pCamera { display: grid; grid-template-columns: 1fr 176px; grid-template-rows: 1fr auto; gap: 0 12px; }
+  header { position: absolute; z-index: 2; margin: 12px; height: 38px; background: #0b0c0de6; color: #f3f1ec; border-radius: 12px; padding: 0 13px; } header b { font-size: 14px; } #meta, #tip { display: none; } #rec { left: auto; right: 12px; top: 12px; }
+  #frame { grid-row: 1/3; border-radius: 24px; } #preview { object-fit: contain; }
+  #shoot { border-radius: 24px 24px 0 0; padding: 12px 12px 8px; grid-template-columns: 1fr; align-content: space-between; } #shoot .side { width: 100%; height: 46px; flex-direction: row; gap: 9px; } #photo { width: 78px; height: 78px; } #record i { width: 16px; height: 16px; }
+  #quick { background: var(--card); border-radius: 0 0 24px 24px; padding: 0 12px 12px; grid-template-columns: 1fr 1fr; } #quick button { height: 46px; border-radius: 16px; background: var(--in); } #quick #more { grid-column: 1/3; } #quick .ico, #quick #mic, #quick #light { display: none; } #more { display: flex !important; }
+  #pStart, #pLost { max-width: 640px; } .big { margin-top: 0; width: 52px; height: 52px; } #pStart h1, #pLost h1 { font-size: 28px; margin: 12px 0 6px; }
+}
+</style>
+<script>try { var t = JSON.parse(localStorage.getItem('camvoy') || '{}').theme; if (t === 'Light' || t === 'Dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
+</head>
+<body data-page="Start">
+  <main class="page" id="pStart">
+    <svg class="big" viewBox="0 0 100 100" role="img" aria-label="Camvoy"><rect x=".75" y=".75" width="98.5" height="98.5" rx="22" fill="#fff" stroke="#17191c" stroke-opacity=".14" stroke-width="1.5"/><path d="M57.6 33.5A21.5 21.5 0 1 0 57.6 66.5" fill="none" stroke="#17191c" stroke-width="15"/><path d="M66 50L83 39.5V60.5z" fill="#ee4b2b" stroke="#ee4b2b" stroke-width="6" stroke-linejoin="round"/></svg>
+    <h1 id="sheetTitle">Your phone is now a webcam</h1>
+    <p class="lede" id="sheetText">Your phone will ask to use the camera and microphone. Tap Allow.</p>
+    <div class="card list push" id="startBox">
+      <div class="row"><span>Sends to</span><b id="pcName">Your PC</b></div>
+      <div class="row"><span>Start with</span><div class="seg" id="startCam"><button type="button" data-v="environment">Back</button><button type="button" data-v="user">Front</button></div></div>
+    </div>
+    <button type="button" class="go" id="start">Start camera</button>
+    <p class="soft" style="text-align:center;margin-bottom:6px">Your picture goes only to your own PC.</p>
+  </main>
+
+  <main class="page" id="pLost">
+    <svg class="big" viewBox="0 0 84 84" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="14" width="68" height="44" rx="9" stroke="currentColor"/><path d="M28 72h28" stroke="currentColor"/><path d="M34 28l16 16M50 28L34 44" stroke="#ee4b2b"/></svg>
+    <h1>Looking for your PC</h1><p class="lede">The picture comes back by itself when the PC answers.</p>
+    <div class="card list push"><div class="row"><span><b>Is Camvoy open on the PC?</b><span class="soft">Open it and keep it running.</span></span></div><div class="row"><span><b>Same WiFi?</b><span class="soft">Phone and PC must use the same one.</span></span></div><div class="row"><span><b>New phone link?</b><span class="soft">Scan the code on the PC again.</span></span></div></div>
+    <button type="button" class="go" id="retry">Try now</button>
+  </main>
+
+  <main class="page" id="pCamera">
+    <header><i></i><b id="linkText">Starting</b><span id="meta"></span></header>
+    <section id="frame" aria-label="Camera picture">
+      <video id="preview" autoplay playsinline muted></video>
+      <div id="grid" hidden></div>
+      <div id="tip" hidden><span>Turn the phone sideways for a wide picture</span></div>
+      <div id="hidden" hidden><b>You are hidden</b><span>Your call does not see you.</span></div>
+      <span id="rec" hidden>Recording <span id="recTime">0:00</span></span>
+      <div id="zooms" role="group" aria-label="Zoom" hidden></div>
+      <div id="count" hidden></div>
+    </section>
+    <section id="shoot" aria-label="Capture">
+      <button type="button" class="side" id="flip"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4L4 9M4 5v4h4M4 13a8 8 0 0 0 14 4l2-2M20 19v-4h-4"/></svg>Flip</button>
+      <button type="button" id="photo" aria-label="Take photo"></button>
+      <button type="button" class="side" id="record"><i></i><span id="recordText">Record</span></button>
+    </section>
+    <section id="quick" aria-label="Quick controls"><button type="button" id="light"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg><span>Light</span></button><button type="button" id="mic"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Mic on</span></button><button type="button" id="hide"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6M4 20L20 4"/></svg><span>Hide me</span></button><button type="button" id="dimBtn"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M20 14A8.5 8.5 0 0 1 10 4a8.5 8.5 0 1 0 10 10"/></svg><span>Dim</span></button><button type="button" id="more">More</button></section>
+  </main>
+
+  <main class="page" id="pSettings"><h1 class="title">Settings</h1><section class="card list" id="set1"></section><section class="card list" id="set2"></section><button type="button" class="plain" id="leave">Disconnect from this PC</button></main>
+
+  <main class="page" id="pContact">
+    <section class="card"><div class="who"><img src="najam.jpg" alt="Najam Ul Saqib"><div><h1>Najam Ul Saqib</h1><p class="role">Web and App Developer</p></div></div><p>Hi, I'm Najam. I build websites and apps that are simple to use and quick to load. I run Being Digital, a web design and SEO agency in Abbottabad, Pakistan. I made Camvoy because free webcam apps kept turning into paid ones.</p></section>
+    <section class="card list"><a class="row" target="_blank" rel="noopener" href="https://www.najamulsaqib.com/"><span><b>Website</b><span class="soft">najamulsaqib.com</span></span><svg width="9" height="16" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg></a><a class="row" target="_blank" rel="noopener" href="https://www.linkedin.com/in/najamulsaqibawan/"><span><b>LinkedIn</b><span class="soft">in/najamulsaqibawan</span></span><svg width="9" height="16" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg></a></section>
+    <section class="card hire"><h2>Need a website or app?</h2><a target="_blank" rel="noopener" href="https://www.najamulsaqib.com/">Contact me</a></section>
+  </main>
+
+  <main class="page" id="pAbout">
+    <section class="card"><div class="who"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x=".75" y=".75" width="98.5" height="98.5" rx="22" fill="#fff" stroke="#17191c" stroke-opacity=".14" stroke-width="1.5"/><path d="M57.6 33.5A21.5 21.5 0 1 0 57.6 66.5" fill="none" stroke="#17191c" stroke-width="15"/><path d="M66 50L83 39.5V60.5z" fill="#ee4b2b" stroke="#ee4b2b" stroke-width="6" stroke-linejoin="round"/></svg><div><h1>Camvoy</h1><span class="soft">Version 2.1</span></div></div><p>Your phone as the webcam for your PC, over your own WiFi. No cloud, no account, nothing to install on the phone.</p></section>
+    <section class="card"><h2>For the best picture</h2><div class="tip"><i>1</i><div><b>Turn the phone sideways</b><span>It fills the whole call picture.</span></div></div><div class="tip"><i>2</i><div><b>Stay on this page</b><span>The phone stops the camera if you open another app.</span></div></div><div class="tip"><i>3</i><div><b>Face the light</b><span>A window or lamp in front of you beats one behind.</span></div></div><div class="tip"><i>4</i><div><b>Keep it still</b><span>Use a stand, or lean it on something.</span></div></div><div class="tip"><i>5</i><div><b>Keep it charging</b><span>Live video uses a lot of battery.</span></div></div></section>
+  </main>
+
+  <nav aria-label="Main"><button type="button" data-go="Camera"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M6 6h7a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3M16 11l5-3v8l-5-3"/></svg>Camera</button><button type="button" data-go="Settings"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h3M12 17h8M15.5 4.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5M9.5 14.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5"/></svg>Settings</button><button type="button" data-go="Contact"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M6 5h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3M4 8l8 6 8-6"/></svg>Contact</button><button type="button" data-go="About"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18M12 11v5M12 7.6v.1"/></svg>About</button></nav>
+  <button type="button" id="dim" hidden><b id="dimText">Still live on your PC</b><span>Tap to wake the screen</span></button>
+  <div id="toast" role="status"></div>
+  <div id="flash"></div>
+  <script src="common.js"></script>
+  <script src="cam.js"></script>
+</body>
+</html>

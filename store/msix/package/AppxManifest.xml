@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:desktop2="http://schemas.microsoft.com/appx/manifest/desktop/windows10/2"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap desktop2 rescap">
+
+  <Identity Name="NajamUlSaqib.Camvoy" Publisher="CN=Najam Ul Saqib" Version="2.1.0.0" ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>Camvoy</DisplayName>
+    <PublisherDisplayName>Najam Ul Saqib</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>Use your phone camera as a sharp, wireless webcam for your PC.</Description>
+  </Properties>
+
+  <Dependencies>
+    <!-- Windows 11: the first version with Microsoft's own virtual camera system -->
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22000.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+
+  <Applications>
+    <Application Id="App" Executable="Camvoy.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="Camvoy" Description="Use your phone camera as a webcam for your PC"
+        BackgroundColor="transparent" Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" Square71x71Logo="Assets\Square71x71Logo.png"
+          Square310x310Logo="Assets\Square310x310Logo.png" ShortName="Camvoy" />
+        <uap:SplashScreen Image="Assets\SplashScreen.png" BackgroundColor="#ffffff" />
+      </uap:VisualElements>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <Capability Name="internetClientServer" />
+    <Capability Name="privateNetworkClientServer" />
+    <rescap:Capability Name="runFullTrust" />
+    <DeviceCapability Name="webcam" />
+  </Capabilities>
+
+  <Extensions>
+    <!-- Lets the phone reach the PC on the home network without a Windows Firewall question. -->
+    <desktop2:Extension Category="windows.firewallRules">
+      <desktop2:FirewallRules Executable="Camvoy.exe">
+        <desktop2:Rule Direction="in" IPProtocol="TCP" Profile="all" LocalPortMin="8443" LocalPortMax="8462" />
+      </desktop2:FirewallRules>
+    </desktop2:Extension>
+  </Extensions>
+</Package>

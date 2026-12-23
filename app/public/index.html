@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camvoy</title>
+<link rel="stylesheet" href="style.css">
+<script>try { var t = localStorage.getItem('camvoy-theme'); if (t === 'Light' || t === 'Dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
+</head>
+<body data-page="Live">
+  <nav aria-label="Main">
+    <svg class="logo" viewBox="0 0 100 100" role="img" aria-label="Camvoy"><rect x=".75" y=".75" width="98.5" height="98.5" rx="22" fill="#fff" stroke="#17191c" stroke-opacity=".14" stroke-width="1.5"/><path d="M57.6 33.5A21.5 21.5 0 1 0 57.6 66.5" fill="none" stroke="#17191c" stroke-width="15"/><path d="M66 50L83 39.5V60.5z" fill="#ee4b2b" stroke="#ee4b2b" stroke-width="6" stroke-linejoin="round"/></svg>
+    <button type="button" data-go="Live"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M6 6h7a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3M16 11l5-3v8l-5-3"/></svg>Live</button>
+    <button type="button" data-go="Saved"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M6 4h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3M4 17l5-5 4 4 3-3 4 4"/></svg>Saved</button>
+    <button type="button" data-go="Phone"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M9 2.5h6a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3v-13a3 3 0 0 1 3-3M11 18h2"/></svg>Phone</button>
+    <button type="button" data-go="Settings"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h3M12 17h8M15.5 4.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5M9.5 14.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5"/></svg>Settings</button>
+    <button type="button" data-go="Contact"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M6 5h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3M4 8l8 6 8-6"/></svg>Contact</button>
+    <button type="button" data-go="About"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18M12 11v5M12 7.6v.1"/></svg>About</button>
+    <button type="button" id="themeBtn" title="Change between Auto, Light and Dark"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg><span id="themeName">Auto</span></button>
+  </nav>
+
+  <main class="page" data-page="Live" id="pageLive">
+    <div class="col">
+      <section id="stage" aria-label="Live picture">
+        <div id="view">
+          <video id="video" autoplay playsinline muted></video>
+          <div id="grid" hidden></div>
+        </div>
+        <div id="hiddenCard" hidden><b>You are hidden</b><span id="hiddenText">Your call sees a card.</span></div>
+        <div id="empty">
+          <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M9 2.5h6a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3v-13a3 3 0 0 1 3-3M11 18h2"/></svg>
+          <b id="emptyTitle">No phone connected</b><span id="emptyText">Scan the code once and your phone becomes the camera.</span>
+          <button type="button" class="btn act" id="emptyBtn">Connect your phone</button>
+        </div>
+        <div class="over top">
+          <span class="chip" id="status"><i></i><span id="statusText">Waiting for phone</span></span>
+          <span class="chip num" id="stats" hidden></span>
+          <span class="chip rec" id="recBadge" hidden>Recording <span class="num" id="recTime">00:00</span></span>
+          <button type="button" class="chip sq" id="gridBtn" aria-label="Show grid" title="Grid, only you see it"><svg viewBox="0 0 24 24" class="ico"><path d="M9 4v16M15 4v16M4 9h16M4 15h16"/></svg></button>
+          <button type="button" class="chip sq" id="full" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" class="ico"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        </div>
+        <div class="over bottom"><span class="chip" id="verdict" hidden></span></div>
+        <div id="count" hidden></div>
+      </section>
+      <div class="panels">
+        <section class="card cam needs-live" aria-label="Camera">
+          <div class="three">
+            <label class="tile"><span>Quality</span><select id="quality"><option value="720p">720p</option><option value="1080p" selected>1080p</option><option value="4k">4K</option></select></label>
+            <label class="tile"><span>Smoothness</span><select id="fps"><option value="30">30 fps</option><option value="60">60 fps</option></select></label>
+            <label class="tile"><span>Lens</span><select id="lens"></select></label>
+          </div>
+          <div class="zoomrow" id="zoomField">
+            <div class="between"><label for="zoom">Zoom</label><b class="num" id="zoomText">1×</b></div>
+            <input type="range" class="ruler" id="zoom" min="1" max="5" step="0.1" value="1">
+            <div class="between small num" id="zoomMarks"></div>
+            <p id="zoomNote" class="soft">This phone browser has no zoom slider. Choose another lens instead.</p>
+          </div>
+          <div class="three">
+            <button type="button" class="btn" id="flip" title="F">Flip camera</button>
+            <button type="button" class="btn" id="refocus" title="A">Focus again</button>
+            <button type="button" class="btn" id="torch">Phone light</button>
+          </div>
+        </section>
+        <section class="card shoot needs-live" aria-label="Capture">
+          <div class="seg" id="mode"><button type="button" data-v="photo">Photo</button><button type="button" data-v="video">Video</button></div>
+          <button type="button" id="shutter" aria-label="Take photo"></button>
+          <div class="two"><button type="button" class="btn" id="timerBtn">Timer: off</button><button type="button" class="btn" id="micBtn">Phone mic on</button></div>
+        </section>
+      </div>
+    </div>
+    <aside>
+      <section class="card" aria-label="Webcam">
+        <div class="between"><h2 id="camTitle">Webcam</h2><span class="tag" id="camTag"></span></div>
+        <p class="soft" id="camText"></p>
+        <button type="button" class="btn act big" id="camOn" hidden>Turn on webcam</button>
+        <button type="button" class="btn" id="camPrivacy" hidden>Windows camera permission</button>
+        <button type="button" class="btn act big" id="hide" title="H" hidden>Hide me</button>
+        <div class="two" id="camTools" hidden><button type="button" class="btn" id="camTest">Test picture</button><button type="button" class="btn" id="camShot" title="Saves the exact picture your call gets">Check call</button></div>
+      </section>
+      <section class="card quick" aria-label="Picture in your call">
+        <h2>Picture</h2>
+        <button type="button" class="swrow" id="mirror" aria-pressed="false"><span>Mirror</span><i class="sw"></i></button>
+        <button type="button" class="swrow" id="fill" aria-pressed="false"><span>Fill the frame</span><i class="sw"></i></button>
+        <button type="button" class="swrow" id="sharpen" aria-pressed="false"><span>Sharpen</span><i class="sw"></i></button>
+        <button type="button" class="swrow" id="listen" aria-pressed="false"><span>Phone sound</span><i class="sw"></i></button>
+      </section>
+      <section class="card latest" aria-label="Latest saved">
+        <div class="between"><h2>Saved</h2><button type="button" class="link" data-go="Saved">See all</button></div>
+        <div id="latest"></div>
+      </section>
+    </aside>
+  </main>
+
+  <main class="page card" data-page="Saved">
+    <div class="head"><h1>Saved on this PC</h1>
+      <div class="seg" id="filter"><button type="button" data-v="all">All</button><button type="button" data-v="photo">Photos</button><button type="button" data-v="video">Videos</button></div>
+      <button type="button" class="btn act big" id="openFolder">Open folder</button></div>
+    <div id="files"></div>
+    <p class="soft" id="noFiles" hidden>Nothing here yet. Photos and videos you take show up on this page.</p>
+  </main>
+
+  <main class="page" data-page="Phone">
+    <section class="card connect">
+      <div><h1>Connect your phone</h1><p class="soft lede">No app to install. Your phone and this PC must be on the same WiFi.</p></div>
+      <div class="scan"><div id="qr" role="img" aria-label="Code that opens the camera page on your phone"></div>
+        <ol><li><b>1. Open the phone camera</b><span>Point it at this code.</span></li><li><b>2. Tap the link</b><span>First time only: Safari warns you. Tap Show Details, then visit this website. On Android: Advanced, then Proceed.</span></li><li><b>3. Allow the camera</b><span>Your picture shows up on the Live page.</span></li></ol></div>
+      <div class="linkrow"><button type="button" class="btn act big" id="copyUrl">Copy link</button><button type="button" class="btn big" id="newLink">Make a new code</button><select id="addr" hidden aria-label="Network"></select><code id="phoneUrl">Finding your WiFi address…</code></div>
+    </section>
+    <section class="card side" aria-label="Your phone">
+      <div><h2>Your phone</h2><p class="soft">One phone at a time.</p></div>
+      <div class="inner" id="phoneBox"><div class="between"><b id="phoneName">Phone</b><span class="tag" id="phoneTag">Not connected</span></div><span class="soft" id="phoneText"></span></div>
+      <dl class="inner" id="quality3"><dt>Phone sends</dt><dd id="qPhone">–</dd><dt>PC receives</dt><dd id="qPc">–</dd><dt>Call takes</dt><dd id="qCall">–</dd></dl>
+      <div class="tips"><b>Why the Safari warning?</b><span class="soft">The link goes straight to this PC, not to a website, so no company has signed it. Your picture stays on your WiFi.</span></div>
+    </section>
+  </main>
+
+  <main class="page" data-page="Settings">
+    <section class="card tabs" aria-label="Settings groups"><h1>Settings</h1><div id="tabs"></div><button type="button" id="resetAll">Reset all settings</button></section>
+    <section class="card rows"><h2 id="tabName"></h2><p class="soft" id="tabText"></p><div id="rows"></div></section>
+  </main>
+
+  <main class="page" data-page="Contact">
+    <section class="card me">
+      <img src="najam.jpg" alt="Najam Ul Saqib">
+      <div><div><h1>Najam Ul Saqib</h1><p class="role">Web and App Developer</p></div>
+        <p>Hi, I'm Najam. I build websites and apps that are simple to use and quick to load. I run Being Digital, a web design and SEO agency based in Abbottabad, Pakistan, and work with local businesses and international clients. I made Camvoy for myself because free webcam apps kept turning into paid ones. If you have an idea for a website or app, I'd be happy to hear from you.</p>
+        <div class="three"><button type="button" class="tile" data-link="website"><b>Website</b><span>najamulsaqib.com</span></button><button type="button" class="tile" data-link="linkedin"><b>LinkedIn</b><span>in/najamulsaqibawan</span></button><button type="button" class="tile" data-link="email"><b>Email</b><span>najamulsaqibawan@gmail.com</span></button></div></div>
+    </section>
+    <section class="hire"><div><h2>Need a website or app?</h2><p>I design and build websites, web apps and tools like this one. Send me a message and I'll reply within a day.</p></div><button type="button" data-link="project">Email me</button></section>
+  </main>
+
+  <main class="page" data-page="About">
+    <section class="card intro"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x=".75" y=".75" width="98.5" height="98.5" rx="22" fill="#fff" stroke="#17191c" stroke-opacity=".14" stroke-width="1.5"/><path d="M57.6 33.5A21.5 21.5 0 1 0 57.6 66.5" fill="none" stroke="#17191c" stroke-width="15"/><path d="M66 50L83 39.5V60.5z" fill="#ee4b2b" stroke="#ee4b2b" stroke-width="6" stroke-linejoin="round"/></svg><div><h1>Camvoy</h1><p>Use your phone as the webcam for this PC, over your own WiFi. No cloud, no account and nothing to install on the phone. Your picture never leaves your home network.</p></div><span class="ver" id="version">Version 2.1</span></section>
+    <div class="split">
+      <section class="card how"><h2>How to use it</h2><div class="step"><i>1</i><div><b>Turn on the webcam.</b><span>Click Turn on webcam once and say Yes to Windows.</span></div></div><div class="step"><i>2</i><div><b>Scan the code with your phone.</b><span>Open the Phone page here and point your phone camera at it.</span></div></div><div class="step"><i>3</i><div><b>Allow the camera.</b><span>Your picture shows up on the Live page.</span></div></div><div class="step"><i>4</i><div><b>Turn the phone sideways.</b><span>It fills the whole call picture.</span></div></div><div class="step"><i>5</i><div><b>Choose Camvoy Camera in your call.</b><span>In Meet, Zoom or Teams, open the video settings.</span></div></div><div class="step"><i>6</i><div><b>Keep the phone page open.</b><span>The phone stops the camera when you leave the page.</span></div></div></section>
+      <div class="col">
+        <section class="card fixes"><h2>If something doesn't work</h2><div><b>Your phone cannot connect</b><span>Put both on the same WiFi and allow Camvoy in the Windows Firewall message.</span></div><div><b>Safari says the connection is not private</b><span>Tap Show Details, then visit this website. The link goes only to your own PC.</span></div><div><b>You look blurry in Google Meet</b><span>Open Backgrounds and effects in Meet and choose No effect.</span></div><div><b>Your call app cannot find the camera</b><span>Close the call app fully and open it again.</span></div></section>
+        <section class="card foot"><span class="soft">Made by <button type="button" class="link" data-go="Contact">Najam Ul Saqib</button></span><button type="button" class="btn" data-link="privacy">Privacy</button><button type="button" class="btn" id="report">Copy problem report</button></section>
+      </div>
+    </div>
+  </main>
+
+  <div id="toasts" role="status"></div>
+  <dialog id="ask"><h2 id="askTitle"></h2><p id="askText"></p><div class="two"><button type="button" class="btn" id="askNo">Cancel</button><button type="button" class="btn act" id="askYes"></button></div></dialog>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="look" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feComponentTransfer><feFuncR type="gamma"/><feFuncG type="gamma"/><feFuncB type="gamma"/></feComponentTransfer><feColorMatrix id="lookM" type="matrix"/></filter></svg>
+
+  <script src="qrcode.js"></script>
+  <script src="common.js"></script>
+  <script src="control.js"></script>
+</body>
+</html>

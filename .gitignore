@@ -1,0 +1,14 @@
+# Built files
+*.exe
+*.msix
+*.res
+vcam/CamvoyCamera.dll
+store/msix/package/*.dll
+store/msix/package/THIRD-PARTY-NOTICES.txt
+
+# Made when the app runs
+app/data/
+app/captures/
+
+.DS_Store
+Thumbs.db
