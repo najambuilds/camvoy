@@ -19,14 +19,14 @@ jobs:
         working-directory: app
         run: go test .
       - name: Get the Windows compiler
-        run: sudo apt-get update && sudo apt-get install -y g++-mingw-w64-x86-64
+        run: sudo apt-get update && sudo apt-get install -y g++-mingw-w64-x86-64 g++-mingw-w64-i686
       - name: Build the camera
         run: sh vcam/build.sh
       - name: Build the app
         working-directory: app
         run: GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -s -w" -o Camvoy.exe .
       - name: Put it together
-        run: mkdir out && cp app/Camvoy.exe app/WebView2Loader.dll vcam/CamvoyCamera.dll LICENSE THIRD-PARTY-NOTICES.txt out/
+        run: mkdir out && cp app/Camvoy.exe app/WebView2Loader.dll vcam/CamvoyCamera*.dll LICENSE THIRD-PARTY-NOTICES.txt out/
       - uses: actions/upload-artifact@v4
         with:
           name: Camvoy

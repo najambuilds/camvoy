@@ -195,8 +195,8 @@
     worker.postMessage({ active: inUse && !testing && !hidden, size: inUse ? biggest(c.uses) : null });
     const tag = $('camTag');
     tag.className = 'tag' + (inUse && !testing && !hidden ? ' good' : inUse ? ' warn' : '');
-    tag.textContent = !c.supported ? 'Windows 11 only' : inUse ? (hidden ? 'Hidden' : testing ? 'Test picture' : 'In a call') : c.running ? 'Ready' : 'Off';
-    $('camText').textContent = !c.supported ? 'The webcam part needs Windows 11. Photos and videos work without it.'
+    tag.textContent = !c.supported ? 'Not on this Windows' : inUse ? (hidden ? 'Hidden' : testing ? 'Test picture' : 'In a call') : c.running ? 'Ready' : 'Off';
+    $('camText').textContent = !c.supported ? 'The webcam part needs Windows 10 or 11. Photos and videos work without it.'
       : inUse ? 'Your call gets a ' + biggest(c.uses)[1] + 'p picture.'
       : c.running ? 'In Meet, Zoom or Teams, choose "Camvoy Camera" in the video settings.'
       : c.error || 'One-time setup. Windows asks for permission once, then call apps can use your phone.';

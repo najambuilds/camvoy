@@ -1,5 +1,11 @@
 # Changes
 
+## 2.2.0 (24 December 2026)
+
+- Works on Windows 10 (version 1809 and later) as well as Windows 11
+- New webcam component for Windows 10, for 64-bit and 32-bit apps
+- If a PC does not have WebView2 yet, Camvoy now opens Microsoft's download page
+
 ## 2.1.0 (23 December 2026)
 
 - New name: Camvoy (it was CamBridge), with a new logo

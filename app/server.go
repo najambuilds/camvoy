@@ -92,7 +92,7 @@ type Camera interface {
 }
 
 type CamStatus struct {
-	Supported bool     `json:"supported"` // Windows 11
+	Supported bool     `json:"supported"` // Windows 10 or 11
 	Installed bool     `json:"installed"` // approved once by the user
 	Running   bool     `json:"running"`   // visible to call apps now
 	Error     string   `json:"error"`

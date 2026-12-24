@@ -27,9 +27,16 @@ const (
 	cameraCLSID = "{7BCB582B-DD48-4AB8-9030-FE5692EE6010}"
 	cameraKey   = `Software\Classes\CLSID\` + cameraCLSID + `\InprocServer32`
 	cameraDLL   = "CamvoyCamera.dll"
-	pipeName    = `\\.\pipe\Camvoy.Camera.v1`
-	reqMagic    = 0x51524243
-	frameMagic  = 0x52464243
+
+	// Windows 10: an older webcam system, which each call app loads by itself (64-bit and 32-bit).
+	oldCLSID = "{2F0B5C1E-6D43-4B0A-9C57-3A81E46B90D2}"
+	oldKey   = `Software\Classes\CLSID\` + oldCLSID + `\InprocServer32`
+	oldDLL   = "CamvoyCamera10.dll"
+	oldDLL32 = "CamvoyCamera10x86.dll"
+
+	pipeName   = `\\.\pipe\Camvoy.Camera.v1`
+	reqMagic   = 0x51524243
+	frameMagic = 0x52464243
 )
 
 var (
@@ -102,7 +109,10 @@ func titleBar(hwnd uintptr, dark bool) {
 	if dark {
 		on = 1
 	}
-	dwmapi.NewProc("DwmSetWindowAttribute").Call(hwnd, 20, uintptr(unsafe.Pointer(&on)), 4)
+	set := dwmapi.NewProc("DwmSetWindowAttribute")
+	if hr, _, _ := set.Call(hwnd, 20, uintptr(unsafe.Pointer(&on)), 4); int32(hr) < 0 {
+		set.Call(hwnd, 19, uintptr(unsafe.Pointer(&on)), 4) // its number before Windows 10 version 2004
+	}
 }
 
 // applyWindow puts the settings that belong to Windows into effect.
@@ -178,7 +188,8 @@ func showWindow(url, dataPath, theme string) {
 		select {}
 	}
 	if v, err := webviewloader.GetInstalledVersion(); err != nil || v == "" {
-		showError("Camvoy needs Microsoft Edge WebView2, which is part of Windows 11.\n\nOpen Windows Update, install all updates, then start Camvoy again.")
+		showError("Camvoy needs a free part of Windows called Microsoft Edge WebView2, and this PC does not have it yet.\n\nClick OK to open Microsoft's download page. Under \"Evergreen Bootstrapper\" click Download, run the file, then start Camvoy again.")
+		openTarget("https://developer.microsoft.com/microsoft-edge/webview2/#download")
 		return
 	}
 	runtime.LockOSThread()
@@ -231,8 +242,15 @@ func cameraPath() string {
 	return filepath.Join(knownFolder(windows.FOLDERID_ProgramFiles, "."), appName, cameraDLL)
 }
 
-func registeredPath() string {
-	k, err := registry.OpenKey(registry.LOCAL_MACHINE, cameraKey, registry.QUERY_VALUE|registry.WOW64_64KEY)
+// oldWindows is true on Windows 10, which has no MFCreateVirtualCamera.
+func oldWindows() bool {
+	return windows.RtlGetVersion().BuildNumber < 22000 || procCreateVirtualCamera.Find() != nil
+}
+
+func registeredPath() string { return registryPath(cameraKey, registry.WOW64_64KEY) }
+
+func registryPath(key string, view uint32) string {
+	k, err := registry.OpenKey(registry.LOCAL_MACHINE, key, registry.QUERY_VALUE|view)
 	if err != nil {
 		return ""
 	}
@@ -241,7 +259,25 @@ func registeredPath() string {
 	return s
 }
 
+func sameFile(a, b string) bool {
+	x, e1 := os.ReadFile(a)
+	y, e2 := os.ReadFile(b)
+	return e1 == nil && e2 == nil && bytes.Equal(x, y)
+}
+
+// oldInstalled checks the Windows 10 webcam. Call apps load it into themselves, and the Store
+// folder is closed to them, so both files always live in Program Files.
+func oldInstalled() bool {
+	dir := filepath.Join(knownFolder(windows.FOLDERID_ProgramFiles, "."), appName)
+	a, b := filepath.Join(dir, oldDLL), filepath.Join(dir, oldDLL32)
+	return strings.EqualFold(registryPath(oldKey, registry.WOW64_64KEY), a) && strings.EqualFold(registryPath(oldKey, registry.WOW64_32KEY), b) &&
+		sameFile(a, filepath.Join(exeDir(), oldDLL)) && sameFile(b, filepath.Join(exeDir(), oldDLL32))
+}
+
 func cameraInstalled() bool {
+	if oldWindows() {
+		return oldInstalled()
+	}
 	want := cameraPath()
 	if !strings.EqualFold(registeredPath(), want) {
 		return false
@@ -249,9 +285,7 @@ func cameraInstalled() bool {
 	if isPackaged() {
 		return true
 	}
-	a, e1 := os.ReadFile(want)
-	b, e2 := os.ReadFile(filepath.Join(exeDir(), cameraDLL))
-	return e1 == nil && e2 == nil && bytes.Equal(a, b)
+	return sameFile(want, filepath.Join(exeDir(), cameraDLL))
 }
 
 type shellExecuteInfo struct {
@@ -388,7 +422,7 @@ func newCamera(a *App) Camera {
 }
 
 func (c *winCam) refresh() {
-	ok, old := cameraInstalled(), registeredPath() != ""
+	ok, old := cameraInstalled(), registeredPath() != "" && !oldWindows() || registryPath(oldKey, registry.WOW64_64KEY) != "" && oldWindows()
 	c.mu.Lock()
 	c.installed = ok
 	if !ok && old {
@@ -406,7 +440,7 @@ func (c *winCam) do(f func()) {
 }
 
 func (c *winCam) supported() bool {
-	return windows.RtlGetVersion().BuildNumber >= 22000 && procCreateVirtualCamera.Find() == nil
+	return windows.RtlGetVersion().MajorVersion >= 10
 }
 
 // method calls a COM method by its position in the interface.
@@ -439,6 +473,13 @@ func startCameraService() { // best effort; Windows normally starts it by itself
 
 func (c *winCam) start() {
 	c.stop(false)
+	if oldWindows() { // nothing to switch on: call apps find it by themselves
+		c.mu.Lock()
+		c.err = ""
+		c.mu.Unlock()
+		c.app.logf("webcam ready the Windows 10 way, from %s", registryPath(oldKey, registry.WOW64_64KEY))
+		return
+	}
 	startCameraService()
 	var obj uintptr
 	// software camera, lives while the app runs, for this user only
@@ -484,12 +525,14 @@ func (c *winCam) stop(remove bool) {
 
 func (c *winCam) Install() error {
 	if !c.supported() {
-		return errors.New("The webcam needs Windows 11.")
+		return errors.New("The webcam needs Windows 10 or 11.")
 	}
 	if !cameraInstalled() {
 		var code uint32
 		var err error
-		if isPackaged() {
+		if oldWindows() {
+			code, err = regsvr(`/s "` + filepath.Join(exeDir(), oldDLL) + `"`)
+		} else if isPackaged() {
 			code, err = regsvr(`/s "` + cameraPath() + `"`)
 		} else {
 			exe, _ := os.Executable()
@@ -512,12 +555,22 @@ func (c *winCam) Install() error {
 
 func (c *winCam) Remove() error {
 	c.do(func() { c.stop(true) })
+	var code uint32
+	var err error
+	if registryPath(oldKey, registry.WOW64_64KEY) != "" { // also after an upgrade from Windows 10 to 11
+		code, err = regsvr(`/s /u "` + filepath.Join(exeDir(), oldDLL) + `"`)
+		if err == nil && registryPath(oldKey, registry.WOW64_64KEY) != "" {
+			err = fmt.Errorf("Windows did not remove the webcam (code %d). Please try again.", code)
+		}
+		if err != nil {
+			c.refresh()
+			return err
+		}
+	}
 	if registeredPath() == "" {
 		c.refresh()
 		return nil
 	}
-	var code uint32
-	var err error
 	if isPackaged() {
 		code, err = regsvr(`/s /u "` + cameraPath() + `"`)
 	} else {
@@ -539,7 +592,7 @@ func (c *winCam) Close() { c.do(func() { c.stop(true) }) }
 func (c *winCam) Status() CamStatus {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	s := CamStatus{Supported: c.supported(), Installed: c.installed, Running: c.obj != 0, Error: c.err, Uses: []string{}}
+	s := CamStatus{Supported: c.supported(), Installed: c.installed, Running: c.obj != 0 || c.installed && oldWindows(), Error: c.err, Uses: []string{}}
 	for _, u := range c.uses {
 		s.Uses = append(s.Uses, u)
 	}

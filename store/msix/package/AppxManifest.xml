@@ -6,7 +6,7 @@
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
   IgnorableNamespaces="uap desktop2 rescap">
 
-  <Identity Name="NajamUlSaqib.Camvoy" Publisher="CN=Najam Ul Saqib" Version="2.1.0.0" ProcessorArchitecture="x64" />
+  <Identity Name="NajamUlSaqib.Camvoy" Publisher="CN=Najam Ul Saqib" Version="2.2.0.0" ProcessorArchitecture="x64" />
 
   <Properties>
     <DisplayName>Camvoy</DisplayName>
@@ -16,8 +16,8 @@
   </Properties>
 
   <Dependencies>
-    <!-- Windows 11: the first version with Microsoft's own virtual camera system -->
-    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22000.0" MaxVersionTested="10.0.26100.0" />
+    <!-- Windows 10 version 1809 and later, and Windows 11 -->
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
   </Dependencies>
 
   <Resources>

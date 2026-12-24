@@ -2,7 +2,7 @@
 *.exe
 *.msix
 *.res
-vcam/CamvoyCamera.dll
+vcam/CamvoyCamera*.dll
 store/msix/package/*.dll
 store/msix/package/THIRD-PARTY-NOTICES.txt
 
