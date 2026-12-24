@@ -8,6 +8,7 @@ No cable. No account. Nothing to install on the phone.</p>
 
 <p align="center">
 <a href="https://camvoy.najamulsaqib.com/">Website</a> ·
+<a href="https://apps.microsoft.com/detail/9PM3J2FH1ZSN">Microsoft Store</a> ·
 <a href="../../releases">Download</a> ·
 <a href="#how-it-works">How it works</a> ·
 <a href="#build-it-yourself">Build it yourself</a> ·
@@ -16,7 +17,7 @@ No cable. No account. Nothing to install on the phone.</p>
 
 ![A phone next to a laptop, both showing the same picture](docs/images/hero.webp)
 
-> **Microsoft Store:** Camvoy 2.1 is being reviewed by Microsoft. The Store link will be added here when it is live.
+**[Get Camvoy free from the Microsoft Store](https://apps.microsoft.com/detail/9PM3J2FH1ZSN)**. This is the easiest way: it is signed by Microsoft and updates by itself.
 
 ## What it does
 
